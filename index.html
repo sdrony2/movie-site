@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>MovieFlix</title>
+
+<style>
+
+body{
+  margin:0;
+  background:#111;
+  color:white;
+  font-family:Arial;
+}
+
+.header{
+  background:black;
+  color:red;
+  padding:20px;
+  font-size:30px;
+  font-weight:bold;
+  position:sticky;
+  top:0;
+  z-index:1000;
+}
+
+.banner{
+  width:100%;
+  height:300px;
+  object-fit:cover;
+}
+
+.search-box{
+  padding:20px;
+}
+
+.search-box input{
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:8px;
+  font-size:16px;
+}
+
+.section-title{
+  padding:20px;
+  color:red;
+  font-size:28px;
+}
+
+.categories{
+  display:flex;
+  gap:10px;
+  overflow:auto;
+  padding:0 20px 20px;
+  flex-wrap:wrap;
+}
+
+.categories button{
+  padding:10px 15px;
+  border:none;
+  border-radius:5px;
+  background:#222;
+  color:white;
+  cursor:pointer;
+}
+
+.categories button:hover{
+  background:red;
+}
+
+.movies{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:15px;
+  padding:20px;
+}
+
+.movie{
+  background:#1c1c1c;
+  border-radius:10px;
+  overflow:hidden;
+  transition:0.3s;
+}
+
+.movie:hover{
+  transform:scale(1.05);
+  box-shadow:0 0 20px red;
+}
+
+.movie img{
+  width:100%;
+}
+
+.movie h3{
+  padding:10px;
+}
+
+.movie p{
+  padding:0 10px;
+}
+
+.trailer-btn{
+  display:block;
+  margin:10px;
+  padding:10px;
+  background:red;
+  color:white;
+  text-align:center;
+  text-decoration:none;
+  border-radius:5px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">
+MOVIEFLIX
+</div>
+
+<img
+class="banner"
+src="https://images.unsplash.com/photo-1489599849927-2ee91cede3ba">
+
+<div class="search-box">
+<input type="text" id="search" placeholder="Search Movie">
+</div>
+
+<h2 class="section-title">
+🔥 Trending Movies
+</h2>
+
+<div class="categories">
+
+<button onclick="loadCategory('popular')">
+Popular
+</button>
+
+<button onclick="loadCategory('top_rated')">
+Top Rated
+</button>
+
+<button onclick="loadCategory('upcoming')">
+Upcoming
+</button>
+
+<button onclick="loadCategory('now_playing')">
+Now Playing
+</button>
+
+<button onclick="loadGenre(28)">
+Action
+</button>
+
+<button onclick="loadGenre(35)">
+Comedy
+</button>
+
+<button onclick="loadGenre(27)">
+Horror
+</button>
+
+<button onclick="loadGenre(16)">
+Anime
+</button>
+
+<button onclick="loadGenre(10749)">
+Romance
+</button>
+
+<button onclick="loadGenre(878)">
+Sci-Fi
+</button>
+
+<button onclick="loadGenre(53)">
+Thriller
+</button>
+
+<button onclick="loadGenre(18)">
+Drama
+</button>
+
+</div>
+
+<div class="movies" id="movies"></div>
+
+<script>
+
+const apiKey = 'b03f3059b185371b5c795d39553c804e';
+
+const container = document.getElementById('movies');
+
+function showMovies(movies){
+
+container.innerHTML='';
+
+movies.forEach(movie => {
+
+container.innerHTML += `
+
+<div class="movie">
+
+<img src="https://image.tmdb.org/t/p/w500${movie.poster_path}">
+
+<h3>${movie.title}</h3>
+
+<p>⭐ ${movie.vote_average}</p>
+
+<p>📅 ${movie.release_date}</p>
+
+<a
+class="trailer-btn"
+href="https://www.youtube.com/results?search_query=${movie.title}+trailer"
+target="_blank">
+Watch Trailer
+</a>
+
+</div>
+
+`;
+
+});
+
+}
+
+fetch(`https://api.themoviedb.org/3/trending/movie/week?api_key=${apiKey}`)
+.then(res => res.json())
+.then(data => {
+showMovies(data.results);
+});
+
+function loadCategory(category){
+
+fetch(`https://api.themoviedb.org/3/movie/${category}?api_key=${apiKey}`)
+.then(res => res.json())
+.then(data => {
+
+showMovies(data.results);
+
+});
+
+}
+
+function loadGenre(id){
+
+fetch(`https://api.themoviedb.org/3/discover/movie?api_key=${apiKey}&with_genres=${id}`)
+.then(res => res.json())
+.then(data => {
+
+showMovies(data.results);
+
+});
+
+}
+
+const searchInput = document.getElementById('search');
+
+searchInput.addEventListener('keyup', function(){
+
+const value = searchInput.value.toLowerCase();
+
+const movieCards = document.querySelectorAll('.movie');
+
+movieCards.forEach(card => {
+
+const title = card.innerText.toLowerCase();
+
+if(title.includes(value)){
+card.style.display='block';
+}
+else{
+card.style.display='none';
+}
+
+});
+
+});
+
+</script>
+
+</body>
+  </html>
